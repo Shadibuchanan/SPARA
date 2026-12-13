@@ -474,9 +474,7 @@ def test_verdict_without_the_per_seed_rule_reads_the_total():
 
 
 def test_the_e3_settings_train_on_the_pool_their_pilot_measures():
-    import json
     from pathlib import Path
-    from spara.fair_rl import recipe
     root = Path(__file__).resolve().parents[1]
     settings = json.loads((root / "configs/fair_rl_e3.json").read_text(encoding="utf-8"))
     rl = json.loads((root / settings["rl_configs"]["b"]).read_text(encoding="utf-8"))
