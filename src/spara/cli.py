@@ -169,6 +169,8 @@ def main():
                                                    "bases.pt or its directory)")
             cmd.add_argument("--seed", type=int, help="train: map order and sampling seed")
             cmd.add_argument("--pilot-run", help="train: the pilot's output (maps per step, scale, basis)")
+            cmd.add_argument("--recipe", help="A later fine-tune's recipe (with base_steps): start from its "
+                                              "weights instead of the LIVR rerun's, and check the checkpoint against it")
             cmd.add_argument("--low-memory", action="store_true",
                              help="train: AdamW state on the CPU and a bfloat16 KL reference, for GPUs under 80 GB")
         if command == "latent-diagnostics":
@@ -666,7 +668,11 @@ def main():
         settings = json.loads(Path(args.settings).read_text(encoding="utf-8"))
         if not args.checkpoint:
             parser.error("B′ and C′ start from the LIVR rerun's final Stage 2 checkpoint (also the KL reference)")
-        require_final_checkpoint(args.checkpoint, 2, config)
+        if args.recipe:
+            from .expert_round2 import require_base_checkpoint
+            require_base_checkpoint(args.checkpoint, config, json.loads(Path(args.recipe).read_text(encoding="utf-8")))
+        else:
+            require_final_checkpoint(args.checkpoint, 2, config)
         if args.stage == "train" and (args.arm is None or args.seed is None or not args.pilot_run):
             parser.error("The train stage needs --arm, --seed and --pilot-run")
         if args.stage == "train" and args.arm == "n" and not args.noise_basis:

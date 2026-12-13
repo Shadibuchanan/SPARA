@@ -1461,3 +1461,50 @@ job 7285148.
 
 **Limits:** one policy, one seed, one budget. Sampling decodes word tokens ("LEFT,"), while the
 search reads move probabilities directly; the accounting counts moves, not tokens.
+
+### Text-only RL from e3
+
+Every RL run so far started from LIVR. Text-only RL on unseen detour maps (B′) more than
+doubled LIVR's held-out detour success, as one round of expert iteration did. RL was never
+run from an expert iteration model. The user asked for it on 2026-11-30.
+
+**Question: does text-only RL from e3 solve more held-out maps than e3?**
+
+- **Start and reference:** e3's final weights (job 7271268). The KL term is to e3.
+- **Recipe:** B′'s, unchanged ([STRUCTURED_EXPLORATION_SPEC.md](STRUCTURED_EXPLORATION_SPEC.md),
+  "The design"): 8 rollouts per map from the model's own distribution, reward 1 or 0 from
+  the reference evaluator, AdamW at 1e-6, gradient clip 1.0, KL 0.001, 125 optimizer steps,
+  groups with equal rewards left out of the loss. Seed 42. No latent noise.
+- **Training maps:** `fresh/detour-pool-78k`, the first 8,000 maps of `detour-pool-78j`.
+  They are new 7 x 7 and 8 x 8 detour maps that no model has trained on. No labels are read.
+- **Maps per step:** set by the pilot on e3, by the same rule as before (at least four
+  groups with mixed rewards per step, at most 48 maps).
+- **Settings:** `configs/fair_rl_e3.json` and `configs/text_rl_fair_e3.json`;
+  `scripts/pace/fair_rl_e3.sbatch` runs the pilot and the run in one job.
+
+**Readings (fixed before the run).**
+
+**Primary: greedy successes on the 400 maps of `detour-heldout-78`,** the RL model against
+e3, paired by map, exact McNemar, two-sided, at 0.05. e3's answers are the pilot's, from the
+same code path.
+
+| Outcome | Reading |
+| --- | --- |
+| RL solves more, p < 0.05 | Text-only RL adds to expert iteration at this budget |
+| No detectable difference | 125 steps of this recipe do not add to e3 |
+| RL solves fewer, p < 0.05 | This recipe harms e3 |
+
+**Harm check (not a verdict):** the benchmark's 360 no-detour maps, RL against e3.
+
+**Descriptive:** by moves away needed; the share of groups with mixed rewards; KL to e3;
+the number of held-out answers that differ from e3's.
+
+**Validity:**
+1. The pilot proceeds: the sets share no layout, the sampler check passes, and the share
+   of groups with mixed rewards is at least 0.05.
+2. The pilot's e3 solves 197 of the 400 held-out maps, as the scaling check recorded.
+3. The run takes 125 optimizer steps and answers every evaluation map.
+
+**Limits:** one seed, so the reading is this run's. B′'s update is small by design. A null
+says this budget does not add; it does not say RL cannot. The comparison is with e3 alone,
+not with a fourth round of expert iteration, which has not been trained.

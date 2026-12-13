@@ -471,3 +471,15 @@ def test_verdict_without_the_per_seed_rule_reads_the_total():
     assert verdict(test, True, True, "C″").startswith("no detectable")  # seed 2 leans the other way
     assert verdict(test, True, True, "C″", per_seed=False).startswith("C″ better")
     assert verdict(test | {"p": 0.2}, True, True, "C″", per_seed=False).startswith("no detectable")
+
+
+def test_the_e3_settings_train_on_the_pool_their_pilot_measures():
+    import json
+    from pathlib import Path
+    from spara.fair_rl import recipe
+    root = Path(__file__).resolve().parents[1]
+    settings = json.loads((root / "configs/fair_rl_e3.json").read_text(encoding="utf-8"))
+    rl = json.loads((root / settings["rl_configs"]["b"]).read_text(encoding="utf-8"))
+    pilot = {"proceed": True, "checks": {"valid": True}, "rules": {"prompts_per_step": 8}}
+    assert recipe(rl, "b", 42, pilot, settings)["prompts_per_step"] == 8
+    assert rl["train_split"] == settings["pool_split"] == "fresh/detour-pool-78k"
