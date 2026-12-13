@@ -3823,6 +3823,7 @@ None
 | 13 | User message | Ran the deep-research workflow | Launched research on latent reasoning for planning without helper images or step labels; summarised its verified findings and revised the proposed redesign |
 | 14 | User message | Said to keep running tests | Built and submitted the written-reasoning probe |
 | 15 | User message | Asked to pull the latest changes, bring the branch up to date and open a PR that stays unmerged until testing is done | Fast-forwarded PR #10's branch to include the merge with main, committed the work on a new branch and opened a draft PR stacked on #10 |
+| 16 | User message | Asked to redo the commits and PR without the Claude co-author line or Claude attribution | Rewrote the six commit messages on both branches (files unchanged), force-pushed with a lease, and removed the attribution line from PRs #10 and #13 |
 
 ### Files
 
@@ -3860,3 +3861,125 @@ None
 - data/vsp/fresh/detour-heldout-78b/ for an unread held-out set
 - results/scale-78/ for the copied run records
 
+
+## 2026-11-24 — Project audit rebuttal and its evidence
+
+**Agent/tool:** Claude Code (Claude Opus 5.5, then Claude Fable 5.2)
+**User request:** Understand the rebuttal assignment and the two audit reports, then address the rebuttal as well as possible.
+**AI contribution:** Chose five findings to answer and drafted the response table in the course template, then shortened it and rewrote the "Effect on claims" column in plain words at the user's request. Restored the fair-RL per-map records from git history and wrote scripts and a test that recompute the cited numbers. Reviewed the draft against the data and corrected four claims, including the away-move reading (126 of e3's 203 failures miss a needed detour; 77 make it and still fail). Fixed the readings for a search-against-sampling test before its run and submitted the sampling job.
+**Contribution type:** generation, editing, review
+
+### Human input and contributions
+
+| Order | Source | Input or contribution | Effect on the work |
+| ----- | ------ | --------------------- | ------------------ |
+| 1 | User; user message and user-provided files | Shared the rebuttal template and rubric, the research assessment report and the technical audit report, and asked what needed doing | The agent summarised the assignment and proposed which findings to answer |
+| 2 | User; user message | Reported merging PR #10 and asked for the rebuttal to be addressed as well as possible | The agent restored evidence, opened PR #14 and drafted the response |
+| 3 | User; user message | Asked whether submission had to wait for a cluster job | Row 5 was finished with the completed search half and states the sampling half is queued |
+| 4 | User; user message | Asked whether five responses were too many, whether the responses were too long, and whether "Effect on claims" was hard to understand | The agent kept five rows, cut the table from 957 to 498 words and rewrote the effects plainly |
+| 5 | User; user message | Asked whether the agent agreed with the rebuttal | The agent rechecked each row against the data and corrected four claims |
+
+### Files
+
+| Path | Action | Contribution |
+| ---- | ------ | ------------ |
+| docs/experiments/fair-rl-outcomes/ (greedy-outcomes.jsonl, grad-norms.jsonl, two comparison JSON files, README.md) | created | Compact per-map outcomes and step logs for seeds 42 and 43 of B′, C′ and C″, copied from commit a9db9a9's parent (branch `rebuttal-evidence`) |
+| docs/experiments/away-moves/ (outcomes.jsonl, README.md) | created | Four arms' held-out routes with their maps, for the post hoc away-move count (branch `rebuttal-evidence`) |
+| docs/experiments/sampling-vs-search/ (search-routes.jsonl, README.md) | created | e3's search records on the 1,000 comparison maps and the readings fixed before the sampling run (branch `rebuttal-evidence`) |
+| scripts/verify_fair_rl_outcomes.py, scripts/analyze_away_moves.py, scripts/compare_search_sampling.py | created | Recompute the fair-RL readings, the away-move counts and the equal-budget comparison (branch `rebuttal-evidence`) |
+| tests/test_rebuttal_evidence.py | created | Runs the first two scripts and pins their numbers (branch `rebuttal-evidence`) |
+| docs/DETOUR_SCALING_SPEC.md | modified | Section "Search against independent sampling at equal budget" with its readings |
+| src/spara/reasoning_probe.py, src/spara/cli.py, scripts/pace/reasoning_probe.sbatch | modified | The probe keeps each sampled route and takes sampling options, so it can draw the 64 samples a map |
+
+### Folders created
+
+- docs/experiments/fair-rl-outcomes/, docs/experiments/away-moves/ and docs/experiments/sampling-vs-search/ for the rebuttal evidence
+
+## 2026-11-30 — Final presentation slides
+
+**Agent/tool:** Claude Code (Claude Fable 5.2)
+**User request:** Make the final presentation slides from the course's final template and rubric, in the same form as the midterm deck.
+**AI contribution:** Built the final deck on the midterm deck's design, first as ten slides on the final template's sections, then rebuilt as a question-led story of 19 slides plus 3 backup slides, with native charts, two tradeoff charts, a drawn failure-case map, click animations and a speaking script in the notes. Took every number from the repository's result documents and rechecked them. Read the timed-out sampling job's 787 finished maps and reported the search-against-sampling comparison on them as partial. Advised presenting the latent result as a controlled negative result.
+**Contribution type:** generation, advice
+
+### Human input and contributions
+
+| Order | Source | Input or contribution | Effect on the work |
+| ----- | ------ | --------------------- | ------------------ |
+| 1 | User; user message | Asked for the status and said the final presentation was due the next night | The agent reported the state of the rebuttal, runs and pull requests |
+| 2 | User; user message | Asked whether the results were good overall | The agent gave a mixed assessment and a suggested story for the deck |
+| 3 | User; user message | Asked for the latest GitHub updates | The agent fetched every branch and found no pushes since Nov 25 |
+| 4 | User; user message and user-provided file | Gave the final rubric and template and asked for slides in the midterm's form | The deck follows the template's sections on the midterm's design |
+| 5 | User; user message | Asked whether the project uses Scaffolding RL | The method slide now credits Scaffolding Minds' RL as the basis of latent exploration |
+| 6 | User; user message with pasted instructor and TA feedback on the midterm | Asked whether the feedback had been addressed | The agent checked each point against the repository, added a diagram of SPARA's changes to LIVR, published baseline numbers, the RL signal diagnostic and the gradient norms, and a backup slide listing what was and was not done |
+| 7 | User; user message and user-provided file | Asked for a real story with no "and then" sequence, simple slides, Pareto-style charts, animations and fuller speaker notes, and shared a deck from another class as the model | The agent rebuilt the deck as a question-led story of 19 slides plus 3 backup slides, with two tradeoff charts, click animations and the talk in the notes |
+| 8 | User; user message | Said the story was still bad and that the diagrams should look like diagrams in papers, not PowerPoint shapes | The agent reorganised the deck around one problem and one answer, with the latent work as a fix that falls short, and redrew every diagram and chart as a rendered figure |
+| 9 | User; user message | Said the deck needed more background before LIVR and offered the midterm's intro slides | The deck now opens with the midterm's two intro slides, retitled and animated, and the hook shows a real LIVR answer on a benchmark map |
+| 10 | User; user message | Asked for the p-values to be removed from the key result slide | The chart shows the four bars with their counts; the p-values stay in the notes |
+| 11 | User; user message | Said the observation and key insight slides read oddly because LIVR's latents do not hold every hole, asked for the team's own latent tokens to be told apart from LIVR's, and asked whether the noise had been removed in favour of region latents | The agent corrected the chronology (two separate attempts), rewrote the observation slide, added a slide on the region latents and moved the key insight after both fixes |
+
+### Files
+
+None. The deck was saved outside the repository.
+
+### Folders created
+
+- None
+
+## 2026-11-30 — Text-only RL from the round 3 expert iteration model
+
+**Agent/tool:** Claude Code (Claude Fable 5.2)
+**User request:** After asking why the latents failed, how RL helped and whether RL was ever run on the expert iteration model, the user asked to try plain reward practice on it.
+**AI contribution:** Explained that every RL run had started from LIVR and none from an expert iteration model. Set up text-only RL from e3 with the earlier recipe unchanged: settings files, a job script, a training set of 8,000 new maps on the cluster, a spec section with the readings fixed before the run, and a test that the settings agree. Told the user the run could not finish before the presentation.
+**Contribution type:** generation, advice
+
+### Human input and contributions
+
+| Order | Source | Input or contribution | Effect on the work |
+| ----- | ------ | --------------------- | ------------------ |
+| 1 | User; user message | Asked how the labels were obtained, why the latents failed, whether expert iteration is novel and whether the team did SPARA | The agent answered from the result documents and reworded two slides so they say labels come from a solver and expert iteration is a known idea |
+| 2 | User; user message | Asked whether RL helped on the expert policy and why Scaffolding Minds' RL was not run after it | The agent checked the specs and reported that no RL run started from an expert iteration model |
+| 3 | User; user message | Asked to try plain reward practice on the expert iteration model | The agent prepared and queued text-only RL from e3 |
+
+### Files
+
+| Path | Action | Contribution |
+| ---- | ------ | ------------ |
+| configs/fair_rl_e3.json, configs/text_rl_fair_e3.json | created | The earlier RL settings and recipe, pointed at e3 and at new 7 x 7 and 8 x 8 maps |
+| scripts/pace/fair_rl_e3.sbatch | created | Runs the pilot on e3, then the RL run and its evaluation, in one job |
+| docs/DETOUR_SCALING_SPEC.md | modified | Section "Text-only RL from e3" with its readings fixed before the run |
+| tests/test_fair_rl.py | modified | A test that the e3 recipe trains on the pool its pilot measures |
+
+### Folders created
+
+- None in the repository. On the cluster, data/vsp/fresh/detour-pool-78k/ holds the first 8,000 maps of detour-pool-78j, with images linked
+
+## 2026-12-13 — Final report audit and evidence for the label-free results
+
+**Agent/tool:** Claude Code (Claude Fable 5.2)
+**User request:** Analyze the final report and the latest GitHub state, say whether the report is verified, plan what is left, and set up the pull request for the user to merge.
+**AI contribution:** Checked the report's LaTeX source against the result documents and recomputed its label-free table from the per-map run records; every number matched. Compiled the report, found six layout problems and two wording errors, and gave the user the fixes as text to paste. Staged compact per-map outcomes for the label-free rounds with a script and a test that recompute them, merged main into the branch, and prepared the pull request.
+**Contribution type:** review, generation, advice
+
+### Human input and contributions
+
+| Order | Source | Input or contribution | Effect on the work |
+| ----- | ------ | --------------------- | ------------------ |
+| 1 | User; user message and user-provided file | Shared the final report's LaTeX project and asked whether it is verified and what is left | The agent audited the report against the repository and listed the gaps |
+| 2 | User; user message | Corrected the agent: the report is the LaTeX source, not the PDF in the archive | The agent withdrew its finding about the PDF |
+| 3 | User; user message | Reported installing MiKTeX and asked the agent to compile the report and check how it looks | The agent compiled it and reported the layout problems |
+| 4 | User; user message | Asked for a plan, whether anything must be merged, and for edits to be sent in chat | The agent sent each fix as text to paste and named the pull request that must merge |
+| 5 | User; user message | Asked the agent to set up the pull request for merging | The agent staged the evidence and prepared the pull request |
+
+### Files
+
+| Path | Action | Contribution |
+| ---- | ------ | ------------ |
+| docs/experiments/label-free-outcomes/outcomes.jsonl, search.json, README.md | created | Each arm's answers on the 400 held-out maps and the 400 benchmark maps, and each round's search totals |
+| scripts/verify_label_free.py | created | Recomputes the solved counts, the paired readings and the split by moves away |
+| tests/test_label_free_evidence.py | created | Runs the script and pins its numbers |
+| tests/test_fair_rl.py | modified | Dropped two imports the module already has |
+
+### Folders created
+
+- docs/experiments/label-free-outcomes/ for the per-map outcomes of the label-free rounds
