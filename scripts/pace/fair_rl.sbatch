@@ -30,7 +30,7 @@ case "$STAGE" in
   pilot)
     RUN="$ROOT/results/fair-pilot-$SLURM_JOB_ID"
     "$PYTHON" -m spara.cli fair-rl --stage pilot --settings "$SETTINGS" --config configs/livr.json \
-      --data-root "$DATA" --checkpoint "$CHECKPOINT" --output "$RUN"
+      --data-root "$DATA" --checkpoint "$CHECKPOINT" --output "$RUN" ${SPARA_RECIPE:+--recipe "$SPARA_RECIPE"}
     ;;
   train)
     ARM="${SPARA_ARM:?set SPARA_ARM to b, c or n}"
@@ -49,7 +49,7 @@ case "$STAGE" in
     RUN="$ROOT/results/fair-$ARM-seed$SEED-$SLURM_JOB_ID"
     "$PYTHON" -m spara.cli fair-rl --stage train --arm "$ARM" --seed "$SEED" --pilot-run "$PILOT" \
       --settings "$SETTINGS" --config configs/livr.json --data-root "$DATA" --checkpoint "$CHECKPOINT" --output "$RUN" \
-      ${SPARA_LOW_MEMORY:+--low-memory} ${SPARA_NOISE_BASIS:+--noise-basis "$SPARA_NOISE_BASIS"}
+      ${SPARA_LOW_MEMORY:+--low-memory} ${SPARA_NOISE_BASIS:+--noise-basis "$SPARA_NOISE_BASIS"} ${SPARA_RECIPE:+--recipe "$SPARA_RECIPE"}
     ;;
   *)
     echo "SPARA_STAGE must be pilot or train" >&2

@@ -1,0 +1,38 @@
+{
+ "e8000": {
+  "policy": "EB3",
+  "parts": 8,
+  "jobs": [
+   7172965,
+   7172972
+  ],
+  "maps": 8000,
+  "solved": 4039,
+  "policy_calls": 329860,
+  "verifier_calls": 69839
+ },
+ "e2": {
+  "policy": "e8000",
+  "parts": 12,
+  "jobs": [
+   7208595,
+   7208606
+  ],
+  "maps": 11961,
+  "solved": 4268,
+  "policy_calls": 587623,
+  "verifier_calls": 107390
+ },
+ "e3": {
+  "policy": "e2",
+  "parts": 32,
+  "jobs": [
+   7215275,
+   7215307
+  ],
+  "maps": 31693,
+  "solved": 16179,
+  "policy_calls": 1298747,
+  "verifier_calls": 207293
+ }
+}
